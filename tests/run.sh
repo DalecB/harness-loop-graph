@@ -7,6 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CHECK="$ROOT/skills/harness-loop-graph/scripts/check.sh"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
+indent() { while IFS= read -r l; do printf '     %s\n' "$l"; done <<<"$1"; }
 
 # --- a fixture that satisfies every rule --------------------------------
 make_good() {
@@ -78,9 +79,9 @@ run_case() {
   local out; out="$(cd "$d" && "$CHECK" 2>&1)"; local got=$?
   if [ "$got" -eq "$want" ] && { [ -z "$tag" ] || grep -q "\[$tag\]" <<<"$out"; }; then
     pass=$((pass+1)); echo "ok   $name"
-    [ -n "${VERBOSE:-}" ] && sed 's/^/     /' <<<"$out"
+    [ -n "${VERBOSE:-}" ] && indent "$out"
   else
-    fail=$((fail+1)); echo "FAIL $name (exit $got, want $want, tag '$tag')"; sed 's/^/     /' <<<"$out"
+    fail=$((fail+1)); echo "FAIL $name (exit $got, want $want, tag '$tag')"; indent "$out"
   fi
 }
 
