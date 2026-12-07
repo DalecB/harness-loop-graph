@@ -1,6 +1,9 @@
 # Harness · Loop · Graph
 
-A Claude Code skill for multi-step agent work: subagents decide and verify on their own, only what cannot be undone reaches a human, and every decision leaves a file behind.
+A Claude Code skill for multi-step agent work.
+Subagents decide and verify on their own.
+Only what cannot be undone reaches a human.
+Every decision leaves a file behind.
 
 English | [한국어](./README.ko.md)
 
@@ -8,7 +11,7 @@ English | [한국어](./README.ko.md)
 
 ## The Problems
 
-Give an agent a task with more than one step and the same failures show up:
+Give an agent a multi-step task, and the same failures show up:
 
 - **It declares done without proof.** "This should pass now" arrives instead of a test log.
 - **It asks about everything, or about nothing.** Either you approve a variable rename, or you find out about the production migration afterwards.
@@ -20,7 +23,7 @@ Give an agent a task with more than one step and the same failures show up:
 
 ## The Solution
 
-Three parts, five principles. The **harness** sets what the agent can touch. The **loop** closes on evidence. The **graph** splits the work across agents with separate context.
+The skill has three parts. The **harness** sets what the agent can touch. The **loop** closes only on evidence. The **graph** splits the work across agents with separate contexts. Five principles hold them together.
 
 | Principle | Addresses |
 |-----------|-----------|
@@ -42,10 +45,10 @@ Three parts, five principles. The **harness** sets what the agent can touch. The
 | **T2** needs cleanup | shared helpers, auth logic, public API signatures, new dependencies, CI config | Agents: green checks plus an independent reviewer's approval |
 | **T3** cannot be undone | production migrations, data deletion, deploys, pushes to main, outbound messages, spend, secrets | A human, only |
 
-- T3 requests go to `.agent/APPROVALS.md` with options, a recommendation, the impact and the undo path.
-- Requests are batched. Each carries a recommendation, so "all as recommended" is a complete reply.
-- Only the nodes that depend on the pending decision pause. Independent nodes keep running.
-- With nobody at the keyboard, the agent prepares everything up to the T3 step and stops there.
+- T3 requests go to `.agent/APPROVALS.md`. Each lists the options, a recommendation, the impact and the undo path.
+- Requests arrive in one batch. "All as recommended" is a complete reply.
+- Only nodes that depend on a pending decision pause. Independent nodes keep running.
+- With nobody at the keyboard, the agent stops just before the T3 step.
 
 **The test:** Did a human get asked something that `git revert` could have answered?
 
@@ -53,23 +56,25 @@ Three parts, five principles. The **harness** sets what the agent can touch. The
 
 **A claim without an evidence file is not a claim.**
 
-- `done_when` is written before the work starts, as deterministic checks: a test name, a command that exits 0, a screenshot condition.
-- Every check is seen red first. A check that was already green proves nothing.
-- Each attempt records EXPECTED and SAW, with a path to the raw log.
-- The reviewer gets the contract, the diff and the evidence. It never gets the implementer's reasoning.
+- `done_when` is written before any work starts.
+- Each item is a deterministic check: a test name, a command that exits 0, a screenshot condition.
+- Every check must fail once first. A check that was already green proves nothing.
+- Each attempt records EXPECTED and SAW, plus a path to the raw log.
+- The reviewer gets the contract, the diff and the evidence. It never sees the implementer's reasoning.
 
-**The test:** Could someone who never saw the chat confirm the task is done, from files alone?
+**The test:** Could someone who never saw the chat confirm the task is done from the files alone?
 
 ### 3. If It's Not in a File, It Didn't Happen
 
 **Chat is not storage.**
 
-- `.agent/DECISIONS.md` holds what was chosen, the options, why, and how to undo it.
+- `.agent/DECISIONS.md` records each choice, the options, the reason and the undo path.
 - `.agent/APPROVALS.md` is the human gate queue.
 - `.agent/tasks/<T-###>/runs.md` logs every attempt, including the failed ones.
 - `.agent/LESSONS.md` records each failure and the fix it led to.
-- One writer: only the orchestrator writes these files. Subagents return structured results.
-- Commits are per node and carry `Task:`, `Node:` and `Decision:` trailers, so git history doubles as the audit log.
+- Only the orchestrator writes these files. Subagents return structured results to it.
+- Each node gets its own commit with `Task:`, `Node:` and `Decision:` trailers.
+- Git history then doubles as the audit log.
 
 **The test:** Start a fresh session. Can it continue the task without asking what happened?
 
@@ -77,13 +82,14 @@ Three parts, five principles. The **harness** sets what the agent can touch. The
 
 **Start with one loop. Add a node only where the failure cause is different.**
 
-- If folding the work into a single loop loses nothing, there is no graph. That choice is recorded too.
+- If a single loop loses nothing, skip the graph. Record that choice too.
 - Work with one right answer (merge, sort, dedupe, aggregate) is a code node, not a model node.
-- The early-start test, applied to every edge: "what breaks if B starts before A?" If nothing breaks, delete the edge and run both.
-- Parallel implementers get disjoint fences, in separate git worktrees where possible.
-- The same SAW twice means the loop has stopped learning. A diagnostician with fresh context reframes the problem once. If the result is still the same, the node is marked `blocked` and goes to a human with every dead end attached.
+- Ask of every edge: "What breaks if B starts before A?" If nothing breaks, delete the edge and run both at once.
+- Parallel implementers get disjoint fences. Where possible, each also gets its own git worktree.
+- The same SAW twice means the loop has stopped learning. A diagnostician with fresh context then reframes the problem once.
+- If the result is still the same, the node becomes `blocked`. It goes to a human with every dead end attached.
 
-**The test:** Can you name, for each node, the one way it fails that no other node shares?
+**The test:** For each node, can you name a failure that no other node shares?
 
 ### 5. Fix the System, Not Just the Output
 
@@ -98,16 +104,19 @@ Three parts, five principles. The **harness** sets what the agent can touch. The
 | Parallel nodes overlapped | a scope-splitting rule | graph |
 | Trivial and risky changes reviewed alike | an undo tier reclassified | graph |
 
-- Write it twice: every rule exists as prose in `AGENTS.md`, with its reason, and as an enforcing check (lint, CI, hook or permission). One without the other is unfinished.
-- "Tell the agent to be more careful" is not a lesson. It is allowed only when no structural fix exists, with that reason written down.
+- Write every rule twice. Once as prose in `AGENTS.md`, with its reason. Once as an enforcing check: lint, CI, a hook or a permission.
+- A rule that exists in only one form is unfinished.
+- "Tell the agent to be more careful" is not a lesson. It is allowed only when no structural fix exists, and the reason must be written down.
 
-**The test:** If this failure happened again tomorrow, what would stop it besides the model remembering?
+**The test:** If this failure recurs tomorrow, what stops it other than the model's memory?
 
 See [EXAMPLES.md](./EXAMPLES.md) for each principle in a concrete scenario.
 
 ## The Skill Checks Itself
 
-Principle 5 applies to this skill as well. Its rules are prose in `skills/harness-loop-graph/SKILL.md` and code in `skills/harness-loop-graph/scripts/check.sh`, a dependency-free bash script that refuses to call a task done when the record says otherwise.
+Principle 5 applies to this skill too. Its rules live as prose in `skills/harness-loop-graph/SKILL.md` and as code in `skills/harness-loop-graph/scripts/check.sh`.
+
+`check.sh` is a dependency-free bash script. It refuses to call a task done when the record says otherwise.
 
 | Rule | Fails when |
 |------|------------|
@@ -117,7 +126,7 @@ Principle 5 applies to this skill as well. Its rules are prose in `skills/harnes
 | `pending-gate` | a node is `frozen` while a `pending` or `blocked` approval still lists it |
 | `loop-budget` | a node that is not `blocked` has more than 3 attempts, or the same `SAW:` 3 or more times |
 
-A T3 node marked done while its approval is still pending:
+Here is a T3 node marked done while its approval is still pending:
 
 ```
 $ .agent/bin/check.sh T-001
@@ -126,13 +135,21 @@ FAIL [pending-gate] T-001: N3 is frozen but an approval for it is still pending/
 check.sh: 2 violation(s)
 ```
 
-A clean record prints `check.sh: ok (1 task(s))` and exits 0. Violations exit 1, usage errors exit 2. The file formats it reads are in `skills/harness-loop-graph/references/formats.md`, and `bash tests/run.sh` exercises every rule.
+- A clean record prints `check.sh: ok (1 task(s))` and exits 0.
+- Violations exit 1. Usage errors exit 2.
+- The file formats it reads are in `skills/harness-loop-graph/references/formats.md`.
+- `bash tests/run.sh` exercises every rule.
 
-What it does not do: `check.sh` checks the record, not reality. It can tell that an evidence file exists. It cannot tell whether the file is truthful, or whether the reviewer actually read the diff. That gap is what the independent reviewer is for.
+`check.sh` checks the record, not reality. It can tell that an evidence file exists. It cannot tell whether that file is truthful. It cannot tell whether the reviewer actually read the diff. The independent reviewer covers that gap.
 
 ## Install
 
-**Requirements:** bash 3.2+ with awk, grep and sed. Claude Code for the permission rules and the trace hook (other agents get a logging fallback). `jq` is optional. The harness creates a tracked `.agent/` directory in your repo; only `.agent/traces/` is git-ignored.
+**Requirements**
+
+- bash 3.2+ with awk, grep and sed.
+- Claude Code, for the permission rules and the trace hook. Other agents get a logging fallback.
+- `jq` is optional.
+- The harness adds a tracked `.agent/` directory to your repo. Only `.agent/traces/` is git-ignored.
 
 **Option A: Claude Code plugin (recommended)**
 
@@ -148,7 +165,7 @@ Then install the plugin:
 
 **Option B: copy the skill**
 
-Copy `skills/harness-loop-graph` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project):
+Copy `skills/harness-loop-graph` into `~/.claude/skills/` for all projects, or into `.claude/skills/` for one project:
 ```bash
 git clone https://github.com/DalecB/harness-loop-graph
 cp -r harness-loop-graph/skills/harness-loop-graph ~/.claude/skills/
@@ -160,13 +177,19 @@ Bootstrap once per repository:
 ```
 set up harness-loop-graph in this repo
 ```
-This scouts the project, records a baseline of test, lint and build, writes `AGENTS.md` and `.agent/` (with the checker at `.agent/bin/check.sh`), and merges permissions and the trace hook into `.claude/settings.json`. An existing `AGENTS.md` or `CLAUDE.md` is merged into, never overwritten.
+The bootstrap does five things:
+
+- It scouts the project.
+- It records a baseline of test, lint and build.
+- It writes `AGENTS.md` and `.agent/`, with the checker at `.agent/bin/check.sh`.
+- It merges permissions and the trace hook into `.claude/settings.json`.
+- It merges into an existing `AGENTS.md` or `CLAUDE.md` and never overwrites them.
 
 Then run tasks:
 ```
 fix issue #142 with harness-loop-graph
 ```
-You get back a short message: the result, any approvals waiting (batched, each with a recommendation), and the path to `summary.md`.
+You get back a short message with three things: the result, any pending approvals with recommendations, and the path to `summary.md`.
 
 ## Key Insight
 
@@ -174,24 +197,26 @@ A line from [Andrej Karpathy's post](https://x.com/karpathy/status/2015883857489
 
 > "Don't tell it what to do, give it success criteria and watch it go."
 
-This repository is an independent project; Karpathy has no involvement in it. What it adds is the rest of what a loop needs before you can walk away from it:
+This repository is an independent project. Karpathy is not involved in it.
 
-- A **harness**, so the loop has limits on what it may touch and leaves a trace of what it did.
-- A **graph**, so each part of the work goes to an agent whose context holds only that part, and nobody reviews their own work.
-- A **gate**, so the one category the loop must not close by itself, the irreversible, waits for a person.
+A loop alone is not enough to walk away from. This repository adds three things:
+
+- A **harness** limits what the loop may touch. It also leaves a trace of what the loop did.
+- A **graph** gives each part of the work to an agent whose context holds only that part. Nobody reviews their own work.
+- A **gate** holds irreversible steps for a person. The loop never closes those by itself.
 
 ## How to Know It's Working
 
 - **Approvals arrive in batches, each with a recommendation.** Most of your replies are one line.
-- **Every finished task has a `summary.md` with evidence paths**, and `check.sh` exits 0 on it.
-- **`.agent/LESSONS.md` grows, and the same failure stops coming back.**
+- **Every finished task has a `summary.md` with evidence paths.** `check.sh` exits 0 on it.
+- **`.agent/LESSONS.md` grows.** The same failure stops coming back.
 - **Reviewers sometimes request changes.** A reviewer that always approves is a smell.
-- **A fresh session picks up a task from `.agent/`** without asking you to recap.
+- **A fresh session resumes a task from `.agent/` alone.** It does not ask you to recap.
 
 ## Customization
 
-- **Gate policy.** The tier table is copied into the `Gate policy` section of your project's `AGENTS.md`. Edit it there and your version wins.
-- **Walls.** The deny and ask lists in `.claude/settings.json` start from `skills/harness-loop-graph/templates/` and should be adjusted to the risky areas found during bootstrap.
+- **Gate policy.** The tier table is copied into the `Gate policy` section of your `AGENTS.md`. Your edits there take priority.
+- **Walls.** The deny and ask lists in `.claude/settings.json` start from `skills/harness-loop-graph/templates/`. Adjust them to the risky areas found during bootstrap.
 - **Loop budget.** `check.sh` reads `HLG_MAX_ATTEMPTS` (default 3).
 - **Roles.** Role prompts are in `skills/harness-loop-graph/references/roles.md`.
 
@@ -199,7 +224,7 @@ This repository is an independent project; Karpathy has no involvement in it. Wh
 
 This workflow is heavy for trivial work. For a typo or an obvious one-liner, use single-loop mode or skip the skill.
 
-The hooks and permission rules are specific to Claude Code. Elsewhere there is a fallback: the orchestrator writes the tools and commands it used into `runs.md` by hand, and role prompts are attached to general-purpose agents.
+The hooks and permission rules are specific to Claude Code. Other agents use a fallback. The orchestrator logs the tools and commands it used in `runs.md` by hand. Role prompts go to general-purpose agents.
 
 `check.sh` validates bookkeeping, not truth. It makes skipping a step visible. It does not make a dishonest record honest.
 
@@ -210,7 +235,11 @@ The hooks and permission rules are specific to Claude Code. Elsewhere there is a
 - [Dfintz/Fintz-harness-kit](https://github.com/Dfintz/Fintz-harness-kit): an operating contract for many coding agents (Claude Code, Codex, Cursor, and others), shipped as a skill and a Claude Code plugin with a runnable loop engine.
 - Birgitta Böckeler, ["Harness engineering for coding agent users"](https://martinfowler.com/articles/harness-engineering.html) on martinfowler.com: the framing that an agent is a model plus a harness.
 
-This repository's angle: a decision policy based on undo cost, human approvals batched with recommendations, and a rule that maps each failure to the layer that should absorb it.
+This repository focuses on three things:
+
+- A decision policy based on undo cost.
+- Human approvals batched with recommendations.
+- A rule that maps each failure to the layer that should absorb it.
 
 ## License
 
