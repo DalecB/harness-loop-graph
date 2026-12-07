@@ -3,7 +3,7 @@
   "description": "Agent workflow where subagents decide and verify on their own, only irreversible actions reach a human, and every decision and attempt is logged with evidence",
   "version": "0.1.0",
   "author": {
-    "name": "OWNER"
+    "name": "DalecB"
   },
   "license": "MIT",
   "keywords": ["agents", "harness", "workflow", "subagents", "verification", "human-in-the-loop"],

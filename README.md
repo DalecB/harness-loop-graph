@@ -138,7 +138,7 @@ What it does not do: `check.sh` checks the record, not reality. It can tell that
 
 From within Claude Code, add the marketplace:
 ```
-/plugin marketplace add OWNER/harness-loop-graph
+/plugin marketplace add DalecB/harness-loop-graph
 ```
 
 Then install the plugin:
@@ -150,7 +150,7 @@ Then install the plugin:
 
 Copy `skills/harness-loop-graph` into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project):
 ```bash
-git clone https://github.com/OWNER/harness-loop-graph
+git clone https://github.com/DalecB/harness-loop-graph
 cp -r harness-loop-graph/skills/harness-loop-graph ~/.claude/skills/
 ```
 

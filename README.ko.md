@@ -138,7 +138,7 @@ check.sh: 2 violation(s)
 
 Claude Code 안에서 마켓플레이스를 추가합니다.
 ```
-/plugin marketplace add OWNER/harness-loop-graph
+/plugin marketplace add DalecB/harness-loop-graph
 ```
 
 그다음 플러그인을 설치합니다.
@@ -150,7 +150,7 @@ Claude Code 안에서 마켓플레이스를 추가합니다.
 
 `skills/harness-loop-graph`를 `~/.claude/skills/`(모든 프로젝트) 또는 `.claude/skills/`(프로젝트 하나)에 복사합니다.
 ```bash
-git clone https://github.com/OWNER/harness-loop-graph
+git clone https://github.com/DalecB/harness-loop-graph
 cp -r harness-loop-graph/skills/harness-loop-graph ~/.claude/skills/
 ```
 

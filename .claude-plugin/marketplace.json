@@ -2,7 +2,7 @@
   "name": "harness-loop-graph",
   "id": "harness-loop-graph",
   "owner": {
-    "name": "OWNER"
+    "name": "DalecB"
   },
   "metadata": {
     "description": "Harness · Loop · Graph agent workflow skill",
@@ -15,7 +15,7 @@
       "description": "Gate by undo cost, evidence not confidence, everything in files, parallel nodes, lessons that fix the system",
       "version": "0.1.0",
       "author": {
-        "name": "OWNER"
+        "name": "DalecB"
       },
       "keywords": ["agents", "harness", "workflow", "subagents", "verification"],
       "category": "workflow"
