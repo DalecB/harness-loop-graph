@@ -1,0 +1,21 @@
+ok   good
+ok   evidence-missing-id
+ok   evidence-unchecked
+ok   evidence-file-absent
+ok   evidence-no-path
+ok   t2-no-reviewer
+ok   t2-other-task-ignored
+ok   t3-frozen-unapproved
+ok   t3-approved-other-node
+ok   t3-pending-ok
+ok   pending-gate
+ok   loop-too-many-attempts
+ok   loop-same-saw
+ok   loop-blocked-ok
+ok   no-summary-skipped
+ok   no-agent-dir
+ok   unknown-task
+ok   explicit-task
+ok   dir-flag
+---
+19 passed, 0 failed

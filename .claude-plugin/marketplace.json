@@ -1,0 +1,24 @@
+{
+  "name": "harness-loop-graph",
+  "id": "harness-loop-graph",
+  "owner": {
+    "name": "OWNER"
+  },
+  "metadata": {
+    "description": "Harness · Loop · Graph agent workflow skill",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "harness-loop-graph",
+      "source": "./",
+      "description": "Gate by undo cost, evidence not confidence, everything in files, parallel nodes, lessons that fix the system",
+      "version": "0.1.0",
+      "author": {
+        "name": "OWNER"
+      },
+      "keywords": ["agents", "harness", "workflow", "subagents", "verification"],
+      "category": "workflow"
+    }
+  ]
+}

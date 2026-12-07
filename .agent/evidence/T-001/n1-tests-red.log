@@ -1,0 +1,36 @@
+FAIL good (exit 127, want 0, tag '')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL evidence-missing-id (exit 127, want 1, tag 'evidence')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL evidence-unchecked (exit 127, want 1, tag 'evidence')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL evidence-file-absent (exit 127, want 1, tag 'evidence')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL evidence-no-path (exit 127, want 1, tag 'evidence')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL t2-no-reviewer (exit 127, want 1, tag 't2-review')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL t2-other-task-ignored (exit 127, want 0, tag '')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL t3-frozen-unapproved (exit 127, want 1, tag 't3-gate')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL t3-approved-other-node (exit 127, want 1, tag 't3-gate')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL t3-pending-ok (exit 127, want 0, tag '')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL pending-gate (exit 127, want 1, tag 'pending-gate')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL loop-too-many-attempts (exit 127, want 1, tag 'loop-budget')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL loop-same-saw (exit 127, want 1, tag 'loop-budget')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL loop-blocked-ok (exit 127, want 0, tag '')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL no-summary-skipped (exit 127, want 0, tag '')
+     ./tests/run.sh: line 78: /home/claude/harness-loop-graph/skills/harness-loop-graph/scripts/check.sh: No such file or directory
+FAIL no-agent-dir
+FAIL unknown-task
+FAIL explicit-task
+FAIL dir-flag
+---
+0 passed, 19 failed
