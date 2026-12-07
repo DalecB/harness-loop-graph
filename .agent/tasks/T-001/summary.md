@@ -1,5 +1,5 @@
 ## T-001 summary
-Result: this repository, ready to push; not published (A-0001).
+Result: published at https://github.com/DalecB/harness-loop-graph (A-0001 approved); first CI green on Linux, macOS and shellcheck (evidence/T-001/n5-ci-green.log).
 
 ## Done-when checks
 - [x] DW1 — evidence: evidence/T-001/n4-tests-after-fixes.log
@@ -7,5 +7,5 @@ Result: this repository, ready to push; not published (A-0001).
 - [x] DW3 — evidence: evidence/T-001/n4-review.md
 
 Decisions: D-0002 (T2), D-0003 (T1), D-0004 (T1), D-0005 (T2)
-Awaiting human: A-0001 publish (recommend: approve after replacing the OWNER placeholder; done: DalecB)
-Lessons: L-0001 → loop
+Awaiting human: none
+Lessons: L-0001, L-0002 → loop

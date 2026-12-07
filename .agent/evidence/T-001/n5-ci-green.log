@@ -1,0 +1,16 @@
+
+✓ main test · 47823420598
+Triggered via push about 5 minutes ago
+
+JOBS
+✓ shellcheck in 3s (ID 146643459261)
+✓ check-sh (macos-latest) in 9s (ID 146643459621)
+✓ check-sh (ubuntu-latest) in 11s (ID 146643460233)
+
+ANNOTATIONS
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+check-sh (macos-latest): .github#1
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/DalecB/harness-loop-graph/actions/runs/47823420598
