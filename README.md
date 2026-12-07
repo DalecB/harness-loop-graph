@@ -4,6 +4,8 @@ A Claude Code skill for multi-step agent work: subagents decide and verify on th
 
 English | [한국어](./README.ko.md)
 
+![Overview: a request becomes a contract, then a graph of nodes, each running a verify loop; check.sh gates completion; irreversible T3 steps go to a batched approval queue; everything is recorded in .agent/](./assets/overview.svg)
+
 ## The Problems
 
 Give an agent a task with more than one step and the same failures show up:

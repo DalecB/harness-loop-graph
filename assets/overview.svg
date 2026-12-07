@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <style>
+    .t   { fill: #1f2328; }
+    .m   { fill: #59636e; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .box { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.5; }
+    .tint{ fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .frame{ fill: none; stroke: #8c959f; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .line{ stroke: #59636e; stroke-width: 1.6; fill: none; }
+    .acc { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+    .acct{ fill: #0969da; }
+    .amb { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ambt{ fill: #9a6700; }
+    .ambl{ stroke: #9a6700; stroke-width: 1.6; fill: none; }
+    .grn { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.5; }
+    .grnt{ fill: #1a7f37; }
+    .head{ fill: #59636e; }
+    .heada{ fill: #9a6700; }
+    @media (prefers-color-scheme: dark) {
+      .t   { fill: #e6edf3; }
+      .m   { fill: #9198a1; }
+      .box { fill: #0d1117; stroke: #3d444d; }
+      .tint{ fill: #151b23; stroke: #3d444d; }
+      .frame{ stroke: #6e7681; }
+      .line{ stroke: #9198a1; }
+      .acc { fill: #0c2d6b; stroke: #4493f8; }
+      .acct{ fill: #4493f8; }
+      .amb { fill: #2e2108; stroke: #d29922; }
+      .ambt{ fill: #d29922; }
+      .ambl{ stroke: #d29922; }
+      .grn { fill: #12261e; stroke: #3fb950; }
+      .grnt{ fill: #3fb950; }
+      .head{ fill: #9198a1; }
+      .heada{ fill: #d29922; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="head"/>
+    </marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="heada"/>
+    </marker>
+  </defs>
+
+  <!-- HARNESS frame -->
+  <rect x="20" y="40" width="1160" height="470" rx="16" class="frame"/>
+  <text x="36" y="28" font-size="14" font-weight="700" letter-spacing="1.5" class="t">HARNESS</text>
+  <text x="116" y="28" font-size="13" class="m">what agents may touch: commands, walls (deny / ask), trace hook, AGENTS.md map</text>
+
+  <!-- Request -->
+  <rect x="44" y="158" width="150" height="84" rx="10" class="box"/>
+  <text x="119" y="192" font-size="15" font-weight="600" text-anchor="middle" class="t">Request</text>
+  <text x="119" y="216" font-size="13" text-anchor="middle" class="m">“fix issue #142”</text>
+  <line x1="194" y1="200" x2="224" y2="200" class="line" marker-end="url(#a)"/>
+
+  <!-- Contract -->
+  <rect x="228" y="118" width="180" height="164" rx="10" class="box"/>
+  <text x="244" y="144" font-size="15" font-weight="600" class="t">contract.md</text>
+  <text x="244" y="170" font-size="12.5" class="mono m">goal: …</text>
+  <text x="244" y="192" font-size="12.5" class="mono t">- [DW1] tests pass</text>
+  <text x="244" y="212" font-size="12.5" class="mono t">- [DW2] lint ok</text>
+  <text x="244" y="232" font-size="12.5" class="mono t">- [DW3] after.png</text>
+  <text x="244" y="262" font-size="12" class="m">written before any work</text>
+  <line x1="408" y1="200" x2="438" y2="200" class="line" marker-end="url(#a)"/>
+
+  <!-- GRAPH region -->
+  <rect x="442" y="62" width="432" height="282" rx="12" class="tint"/>
+  <text x="458" y="86" font-size="14" font-weight="700" letter-spacing="1.5" class="t">GRAPH</text>
+  <text x="526" y="86" font-size="12.5" class="m">separate contexts, parallel where safe</text>
+
+  <!-- nodes -->
+  <rect x="458" y="168" width="104" height="62" rx="8" class="box"/>
+  <text x="472" y="192" font-size="14" font-weight="600" class="t">N1</text>
+  <text x="472" y="212" font-size="12" class="m">repro test</text>
+  <text x="548" y="192" font-size="11" font-weight="700" text-anchor="end" class="grnt">T1</text>
+
+  <rect x="604" y="108" width="112" height="62" rx="8" class="box"/>
+  <text x="618" y="132" font-size="14" font-weight="600" class="t">N2</text>
+  <text x="618" y="152" font-size="12" class="m">fix redirect</text>
+  <text x="702" y="132" font-size="11" font-weight="700" text-anchor="end" class="acct">T2</text>
+
+  <rect x="604" y="226" width="112" height="62" rx="8" class="box"/>
+  <text x="618" y="250" font-size="14" font-weight="600" class="t">N3</text>
+  <text x="618" y="270" font-size="12" class="m">update docs</text>
+  <text x="702" y="250" font-size="11" font-weight="700" text-anchor="end" class="grnt">T1</text>
+  <text x="660" y="204" font-size="18" text-anchor="middle" class="m">∥</text>
+
+  <rect x="758" y="168" width="104" height="62" rx="8" class="amb"/>
+  <text x="772" y="192" font-size="14" font-weight="600" class="t">N4</text>
+  <text x="772" y="212" font-size="12" class="m">migrate DB</text>
+  <text x="848" y="192" font-size="11" font-weight="700" text-anchor="end" class="ambt">T3</text>
+
+  <path d="M562 190 C 580 190, 584 140, 600 140" class="line" marker-end="url(#a)"/>
+  <path d="M562 208 C 580 208, 584 258, 600 258" class="line" marker-end="url(#a)"/>
+  <path d="M716 140 C 734 140, 738 190, 754 190" class="line" marker-end="url(#a)"/>
+  <path d="M716 258 C 734 258, 738 208, 754 208" class="line" marker-end="url(#a)"/>
+
+  <!-- LOOP strip -->
+  <rect x="458" y="300" width="404" height="34" rx="8" class="acc"/>
+  <text x="470" y="322" font-size="12.5" font-weight="700" letter-spacing="1.2" class="acct">LOOP</text>
+  <text x="514" y="322" font-size="12.5" class="t">in every node: red check → implement → verify → review</text>
+
+  <!-- check.sh and summary -->
+  <line x1="874" y1="200" x2="902" y2="200" class="line" marker-end="url(#a)"/>
+  <rect x="906" y="158" width="122" height="84" rx="10" class="grn"/>
+  <text x="967" y="190" font-size="15" font-weight="600" text-anchor="middle" class="mono t">check.sh</text>
+  <text x="967" y="212" font-size="12" text-anchor="middle" class="m">exit 0, or</text>
+  <text x="967" y="228" font-size="12" text-anchor="middle" class="m">it is not done</text>
+  <line x1="1028" y1="200" x2="1048" y2="200" class="line" marker-end="url(#a)"/>
+  <rect x="1052" y="158" width="112" height="84" rx="10" class="box"/>
+  <text x="1108" y="190" font-size="14" font-weight="600" text-anchor="middle" class="t">summary</text>
+  <text x="1108" y="212" font-size="12" text-anchor="middle" class="m">every claim</text>
+  <text x="1108" y="228" font-size="12" text-anchor="middle" class="m">has evidence</text>
+
+  <!-- GATE BY UNDO COST -->
+  <text x="44" y="384" font-size="14" font-weight="700" letter-spacing="1.5" class="t">GATE BY UNDO COST</text>
+  <text x="232" y="384" font-size="12.5" class="m">not by the model's confidence</text>
+
+  <rect x="44" y="400" width="232" height="86" rx="10" class="grn"/>
+  <text x="60" y="428" font-size="14" font-weight="700" class="grnt">T1 · one-click undo</text>
+  <text x="60" y="450" font-size="12.5" class="t">agent decides, logs it</text>
+  <text x="60" y="470" font-size="12" class="m">tests, docs, internal refactors</text>
+
+  <rect x="292" y="400" width="250" height="86" rx="10" class="acc"/>
+  <text x="308" y="428" font-size="14" font-weight="700" class="acct">T2 · needs cleanup</text>
+  <text x="308" y="450" font-size="12.5" class="t">agent + independent reviewer</text>
+  <text x="308" y="470" font-size="12" class="m">public APIs, deps, auth, CI config</text>
+
+  <rect x="558" y="400" width="262" height="86" rx="10" class="amb"/>
+  <text x="574" y="428" font-size="14" font-weight="700" class="ambt">T3 · cannot be undone</text>
+  <text x="574" y="450" font-size="12.5" class="t">human only; dependents wait,</text>
+  <text x="574" y="470" font-size="12.5" class="t">independent nodes keep going</text>
+
+  <path d="M810 230 C 810 330, 860 340, 900 392" class="ambl" stroke-dasharray="5 4" marker-end="url(#aa)"/>
+  <line x1="820" y1="443" x2="852" y2="443" class="ambl" marker-end="url(#aa)"/>
+
+  <rect x="856" y="396" width="308" height="98" rx="10" class="box"/>
+  <text x="872" y="420" font-size="14" font-weight="600" class="mono t">APPROVALS.md</text>
+  <text x="872" y="442" font-size="12" class="mono m">A-0003 migrate prod DB  → approve</text>
+  <text x="872" y="460" font-size="12" class="mono m">A-0004 push to main     → approve</text>
+  <text x="872" y="482" font-size="12.5" class="t">one reply: “all as recommended”</text>
+
+  <!-- RECORD band -->
+  <text x="36" y="548" font-size="14" font-weight="700" letter-spacing="1.5" class="t">.agent/</text>
+  <text x="104" y="548" font-size="12.5" class="m">if it is not in a file, it did not happen · single writer: the orchestrator</text>
+
+  <rect x="36"  y="562" width="128" height="40" rx="8" class="box"/>
+  <text x="100" y="587" font-size="12.5" text-anchor="middle" class="mono t">DECISIONS</text>
+  <rect x="174" y="562" width="128" height="40" rx="8" class="box"/>
+  <text x="238" y="587" font-size="12.5" text-anchor="middle" class="mono t">APPROVALS</text>
+  <rect x="312" y="562" width="128" height="40" rx="8" class="box"/>
+  <text x="376" y="587" font-size="12.5" text-anchor="middle" class="mono t">runs.md</text>
+  <rect x="450" y="562" width="128" height="40" rx="8" class="box"/>
+  <text x="514" y="587" font-size="12.5" text-anchor="middle" class="mono t">evidence/</text>
+  <rect x="588" y="562" width="128" height="40" rx="8" class="amb"/>
+  <text x="652" y="587" font-size="12.5" text-anchor="middle" class="mono t">LESSONS</text>
+
+  <path d="M716 582 C 770 582, 780 524, 820 520" class="ambl" marker-end="url(#aa)"/>
+  <text x="826" y="560" font-size="12.5" class="t">every failure becomes a fix in</text>
+  <text x="826" y="580" font-size="12.5" class="t">the harness, loop or graph,</text>
+  <text x="826" y="600" font-size="12.5" class="m">written twice: rule + enforcing check</text>
+</svg>
