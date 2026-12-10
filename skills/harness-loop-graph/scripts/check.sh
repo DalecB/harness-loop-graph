@@ -144,7 +144,8 @@ for t in $TASKS; do
   # unverified: real-environment checks the contract could not run here
   if [ -f "$dir/contract.md" ]; then
     if [ -f "$dir/summary.md" ]; then
-      for id in $(sed -n 's/^- \[\(R[0-9][0-9]*\)\].*/\1/p' "$dir/contract.md"); do
+      rids="$(sed -n 's/^- \[\(R[0-9][0-9]*\)\].*/\1/p' "$dir/contract.md")"
+      for id in $rids; do
         grep -Eq "(^|[^A-Za-z0-9])$id([^0-9]|$)" "$dir/summary.md" ||
           fail unverified "$t" "$id is missing from summary.md (report it as verified, accepted or still open)"
       done
