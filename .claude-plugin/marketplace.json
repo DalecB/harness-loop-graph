@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Harness · Loop · Graph agent workflow skill",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "harness-loop-graph",
       "source": "./",
       "description": "Gate by undo cost, evidence not confidence, everything in files, parallel nodes, lessons that fix the system",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "DalecB"
       },

@@ -21,6 +21,9 @@ done_when:
 - [DW1] `npm test -- redirect.spec.ts` exits 0
 - [DW2] `npm run lint` exits 0
 undo_tier: T3
+unverified:
+- [R1] redirect on production-size sessions · how: staging restore · status: verified (2026-12-02)
+- [R2] SSO provider accepts the new redirect · how: real login · status: accepted A-0005
 EOF
   cat > "$a/tasks/T-001/graph.md" <<'EOF'
 mode: graph
@@ -50,6 +53,10 @@ EOF
 ## Done-when checks
 - [x] DW1 — evidence: evidence/T-001/n2-a2.log
 - [x] DW2 — evidence: evidence/T-001/n1-a1.log
+
+## Unverified
+- R1 verified on a staging restore (evidence/T-001/n2-a2.log)
+- R2 accepted A-0005
 EOF
   cat > "$a/DECISIONS.md" <<'EOF'
 ## D-0001 · 2026-12-01 · T-000 · T2
@@ -68,6 +75,9 @@ EOF
 ## A-0001 · T-001 · status: approved
 Request: deploy to production
 Nodes: N3
+
+## A-0005 · T-001 · status: approved
+Request: close T-001 with R2 (SSO redirect) unverified
 EOF
 }
 
@@ -99,11 +109,11 @@ run_case t2-no-reviewer 1 t2-review \
 run_case t2-other-task-ignored 0 "" \
   "sed -i.bak 's/agent + reviewer approve/agent/' .agent/DECISIONS.md"
 run_case t3-frozen-unapproved 1 t3-gate \
-  "sed -i.bak 's/status: approved/status: pending/' .agent/APPROVALS.md"
+  "sed -i.bak '/A-0001/s/status: approved/status: pending/' .agent/APPROVALS.md"
 run_case t3-approved-other-node 1 t3-gate \
   "sed -i.bak 's/^Nodes: N3/Nodes: N9/' .agent/APPROVALS.md"
 run_case t3-pending-ok 0 "" \
-  "sed -i.bak 's/| T3 | frozen |/| T3 | pending |/; s/status: approved/status: pending/' .agent/tasks/T-001/graph.md .agent/APPROVALS.md"
+  "sed -i.bak 's/| T3 | frozen |/| T3 | pending |/; /A-0001/s/status: approved/status: pending/' .agent/tasks/T-001/graph.md .agent/APPROVALS.md"
 run_case pending-gate 1 pending-gate \
   "printf '\n## A-0002 · T-001 · status: pending\nRequest: x\nNodes: N2, N4\n' >> .agent/APPROVALS.md"
 run_case loop-too-many-attempts 1 loop-budget \
@@ -112,6 +122,12 @@ run_case loop-same-saw 1 loop-budget \
   "sed -i.bak 's/SAW: 302 → \/login/SAW: 302 → \/dashboard/' .agent/tasks/T-001/runs.md; printf '\n### N2 · attempt 3\nSAW: 302 → /dashboard\n' >> .agent/tasks/T-001/runs.md"
 run_case loop-blocked-ok 0 "" \
   "for k in 3 4; do printf '\n### N2 · attempt %s\nSAW: same\n' \$k >> .agent/tasks/T-001/runs.md; done; sed -i.bak 's/| T2 | frozen |/| T2 | blocked |/' .agent/tasks/T-001/graph.md"
+run_case unverified-missing 1 unverified \
+  "sed -i.bak '/^- R2/d' .agent/tasks/T-001/summary.md"
+run_case unverified-accepted-unapproved 1 unverified \
+  "sed -i.bak 's/accepted A-0005/accepted A-0009/' .agent/tasks/T-001/contract.md"
+run_case unverified-none-ok 0 "" \
+  "sed -i.bak '/^unverified:/,\$d' .agent/tasks/T-001/contract.md; sed -i.bak '/^## Unverified/,\$d' .agent/tasks/T-001/summary.md"
 run_case no-summary-skipped 0 "" \
   "rm .agent/tasks/T-001/summary.md"
 

@@ -16,6 +16,14 @@ jobs:
         run: bash tests/run.sh
       - name: Check this repo's own record
         run: bash skills/harness-loop-graph/scripts/check.sh
+      - name: Check the dashboard fixture records
+        run: for r in api web jobs; do bash skills/harness-loop-graph/scripts/check.sh -d skills/harness-loop-graph/dashboard/tests/fixture/$r/.agent || exit 1; done
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dashboard unit tests
+        run: cd skills/harness-loop-graph/dashboard && python3 -m unittest discover tests
   shellcheck:
     runs-on: ubuntu-latest
     steps:

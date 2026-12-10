@@ -125,6 +125,7 @@ Principle 5 applies to this skill too. Its rules live as prose in `skills/harnes
 | `t3-gate` | a T3 node is `frozen` with no `approved` approval listing it |
 | `pending-gate` | a node is `frozen` while a `pending` or `blocked` approval still lists it |
 | `loop-budget` | a node that is not `blocked` has more than 3 attempts, or the same `SAW:` 3 or more times |
+| `unverified` | a contract `- [R<n>]` item (a check only the real environment can run) is not named in `summary.md`, or is `accepted` under an approval that is not `approved` |
 
 Here is a T3 node marked done while its approval is still pending:
 
@@ -163,6 +164,8 @@ Then install the plugin:
 /plugin install harness-loop-graph@harness-loop-graph
 ```
 
+**Updates.** Plugin updates follow the `version` in `.claude-plugin/plugin.json`. Run `/plugin marketplace update harness-loop-graph`, or turn on auto-update for this marketplace in `/plugin` → Marketplaces.
+
 **Option B: copy the skill**
 
 Copy `skills/harness-loop-graph` into `~/.claude/skills/` for all projects, or into `.claude/skills/` for one project:
@@ -170,6 +173,17 @@ Copy `skills/harness-loop-graph` into `~/.claude/skills/` for all projects, or i
 git clone https://github.com/DalecB/harness-loop-graph
 cp -r harness-loop-graph/skills/harness-loop-graph ~/.claude/skills/
 ```
+
+## Dashboard (optional)
+
+`skills/harness-loop-graph/dashboard/build.py` reads the `.agent/` records of one or more repos and writes one HTML page: approvals waiting on you, open real-environment checks, decisions, attempts and evidence, grouped by feature. Python 3 standard library only. The page text is Korean.
+
+```bash
+python3 skills/harness-loop-graph/dashboard/build.py --root <project>            # writes <project>/.agent/dashboard.html
+python3 skills/harness-loop-graph/dashboard/build.py --root <dir with repos> --serve 8765   # live, rebuilt on each load
+```
+
+It reads only allowlisted record files, masks secret-shaped strings, and keeps only time, session and tool name from traces. The skill asks before building one. Tests: `cd skills/harness-loop-graph/dashboard && python3 -m unittest discover tests` (the fixture is a made-up project).
 
 ## Usage
 
@@ -245,4 +259,4 @@ This repository focuses on three things:
 
 MIT. See [LICENSE](./LICENSE).
 
-The original Korean version of the skill, by the author, is in [`docs/ko/`](./docs/ko/SKILL.original.md).
+A Korean version of the skill, kept in step with the English one, is in [`docs/ko/`](./docs/ko/SKILL.md).

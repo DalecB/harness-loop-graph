@@ -41,7 +41,7 @@ Copy this table into the `Gate policy` section of the project's `AGENTS.md`. If 
 4. When a requirement can be read two ways, take the most reasonable reading, **record it as an assumption**, and proceed. Raise it to T3 only if the wrong reading would cost more than a day of rework or visibly change behavior for users.
 
 ### Running the human gate (T3)
-- Write the request in `APPROVALS.md`: options, recommendation, impact, how to undo. Then **stop only the nodes that depend on it.** Independent nodes keep going.
+- Write the request in `APPROVALS.md`: options, recommendation, impact, how to undo, and the related real-environment items from the contract's `unverified` list. Then **stop only the nodes that depend on it.** Independent nodes keep going.
 - Do not ask one at a time. **Batch** the requests and attach a recommendation to each, so the user can answer "all as recommended".
 - If nobody is there (unattended run), prepare everything up to the T3 action and stop. Never run a T3 action on the human's behalf.
 
@@ -83,7 +83,7 @@ AGENTS.md                  # root map, ≤ 80 lines. A map, not a manual
   bin/check.sh             # ← scripts/check.sh   (chmod +x)
   bin/trace.sh             # ← scripts/trace.sh   (chmod +x)
 ```
-Add only `.agent/traces/` to `.gitignore`: traces can contain secrets. Commit everything else so the record lives in git history. Large binary evidence (video) is ignored too; put its path and hash in `summary.md`.
+Add only `.agent/traces/` and `.agent/dashboard.html` to `.gitignore`: traces can contain secrets, and the dashboard is a generated copy of the record with local paths. Commit everything else so the record lives in git history. Large binary evidence (video) is ignored too; put its path and hash in `summary.md`.
 
 ### A4. AGENTS.md (the map)
 Start from `templates/AGENTS.md`: sections Map, Commands, Never, Gate policy, Rules (write it twice). If `AGENTS.md` or `CLAUDE.md` already exists, **do not overwrite it.** Merge the sections in, and add one line to `CLAUDE.md`: "Read AGENTS.md first."
@@ -108,7 +108,7 @@ If the runtime supports role files (Claude Code: `.claude/agents/`), create impl
 
 ## B. Run a task
 
-File formats are fixed: `references/formats.md`. `check.sh` reads these files with grep and awk, so keep keys and markers exactly as shown there.
+File formats are fixed: `references/formats.md`. The dashboard (`dashboard/build.py`) reads the same files. `check.sh` reads these files with grep and awk, so keep keys and markers exactly as shown there.
 
 ### B1. Contract (`tasks/T-###/contract.md`)
 ```
@@ -120,15 +120,19 @@ assumptions: where the reading split and which reading was taken (D-####)
 done_when:
 - [DW1] deterministic check: test name, `command` exits 0, screenshot condition
 undo_tier: highest tier in the task
+unverified:
+- [R1] what only the real environment can show · how: the check to run there · status: open
 ```
 The test: if `done_when` cannot be written as deterministic checks, the task is not understood yet. Scout more, or fix a reading as an assumption and write it again.
+
+A check this environment cannot run (a real device, a production account or production data) moves to `unverified`. Keep a deterministic stand-in for it in `done_when` (a local double, a staging copy) and record why it moved as a D-####. An `unverified` item closes only when it is `verified` (with evidence) or the user accepts the risk (`accepted A-####`, an approved approval).
 
 ### B2. Design the graph (`graph.md`)
 - **First ask whether a single loop is enough.** If folding everything into one node loses nothing, do not build a graph. Record that too: `mode: single-loop`.
 - How to cut nodes:
   - Different failure cause, different node.
   - Work with one right answer (merge, sort, dedupe, aggregate) is a **code node**, not a model node.
-  - Review is always a different node from the one that did the work.
+  - Nodes that need review (T2 and up, document and research nodes) are reviewed by a different node from the one that did the work.
 - Apply the **early-start test** to every edge: "What breaks if B starts before A?" If nothing breaks, delete the edge and run them in parallel.
 - Node table (tier, then status, are the last two columns):
 ```
@@ -151,12 +155,14 @@ The **orchestrator** (main session) owns the contract, the graph, the state and 
 | scout | read-only exploration | a question | facts + file paths |
 | implementer | the node's work | contract excerpt, node spec, fence, dead ends, last feedback | diff summary, decisions made (options, reason), self-assessed risks |
 | verifier | runs deterministic checks, fixes nothing | done_when, commands | pass/fail + log path + EXPECTED/SAW/WHERE |
-| reviewer | independent review, second opinion on T2 | contract, diff, evidence. **Never the implementer's reasoning** | approve / changes (exact location, reason) |
+| reviewer | independent review, second opinion on T2, verdict on document and research nodes | contract, diff, evidence. **Never the implementer's reasoning** | approve / changes (exact location, reason) |
 | diagnostician | restates the problem when stuck | contract, all of runs.md, evidence | new hypothesis, a different framing, or "needs a human" |
 
 - Full prompts with exact return formats: `references/roles.md`.
 - Isolate parallel implementers with **git worktrees** where possible.
 - Every subagent prompt includes: node id, fence (paths it may edit), the Never list, the return format, and "return every decision with its options and reason".
+
+**Worker sessions across repos (optional).** When one feature spans several repos and each repo has its own long-lived worker session, keep one session per feature per repo and reuse it. Register them in each repo's `.agent/SESSIONS.md` (format in `references/formats.md`) and look there before starting a new one.
 
 ### B4. Node loop
 ```
@@ -164,7 +170,7 @@ The **orchestrator** (main session) owns the contract, the graph, the state and 
    (a check that is already green proves nothing)
 2. implementer attempt
 3. verifier run → evidence/<T>/<node>-a<n>.log
-4. pass → (T2 and up) reviewer → on approve the node is frozen (output read-only)
+4. pass → (T2 and up, or a document/research node) reviewer → on approve the node is frozen (output read-only)
 5. fail → write feedback, retry (max 3 attempts)
      FAILED / EXPECTED / SAW / WHERE / FENCE / DEAD ENDS
 6. same SAW twice → diagnostician once → same again → blocked, escalate
@@ -174,6 +180,7 @@ The **orchestrator** (main session) owns the contract, the graph, the state and 
 - Frozen nodes are not rerun. Only the failed node is rerun, with feedback.
 - Budget: 3 attempts per node, 1 diagnostician call. At the limit, stop and record.
 - A T3 node becomes `frozen` only after its `APPROVALS.md` entry is `approved` by a human and the action has run.
+- Format nits (a file name, a missing template field) are not fails. The verifier lists them separately and the orchestrator puts only their count in `summary.md`. A missing evidence file or missing raw output is not a nit: it is a fail.
 
 ### B5. Evidence
 Every claim has an evidence file. "It should pass" is not evidence.
@@ -181,16 +188,20 @@ Every claim has an evidence file. "It should pass" is not evidence.
 - **UI:** **screenshots** before and after. Use a Playwright script or any available browser tool: `evidence/<T>/<node>-before.png`, `-after.png`. For an interaction flow, one screenshot per step or a GIF.
 - **Performance:** the measuring command, the environment, numbers before and after.
 - **Document / research nodes:** the reviewer's verdict against a checklist.
+- Passing against a mock or a local stand-in is not passing in the real environment. Put whatever only the real environment has (permissions, config, data volume, network) in the contract's `unverified` list.
+- Quoting another session's record without its raw output is not evidence. Run it again.
 - Commit per node, with trailers `Task: T-###`, `Node: N#`, `Decision: D-####`. The git history itself becomes the audit log.
 
-### B6. Wrap up
-1. Write `tasks/T-###/summary.md` from `templates/task/summary.md`. One line per done_when ID: `- [x] DW1 — evidence: evidence/T-###/n2-a2.log`. Leave an item `[ ]` if it did not pass; do not round up.
-2. Run the checker and keep its output as evidence:
+### B6. Final check and wrap up
+1. **Final check.** In a graph task, once every node is frozen, a verifier in a fresh context runs the whole `done_when` once and saves it as `evidence/T-###/final.log`. Green nodes one by one do not prove the combined result. Gather the failures into one fix node: it gets the related frozen outputs as its fence (only this node may unfreeze them), runs the B4 loop, and checks the whole `done_when` on every attempt. In a single loop the last verifier run is the final check.
+2. Write `tasks/T-###/summary.md` from `templates/task/summary.md`. One line per done_when ID: `- [x] DW1 — evidence: evidence/T-###/n2-a2.log`. Leave an item `[ ]` if it did not pass; do not round up. Name every `unverified` item with its state: verified (evidence), accepted (A-####) or still open.
+3. Run the checker and keep its output as evidence:
    ```sh
    .agent/bin/check.sh T-### > .agent/evidence/T-###/check.log 2>&1; echo "exit=$?" >> .agent/evidence/T-###/check.log
    ```
-3. **Exit 0 is required before the final report.** On exit 1, fix the work or the record, never the checker, and run it again. A task that cannot reach exit 0 is reported as not done, with the `FAIL` lines.
-4. Report to the user, short: the result, the items that need approval (batched, each with a recommendation), the path to `summary.md`. Do not replay the steps.
+4. **Exit 0 is required before the final report.** On exit 1, fix the work or the record, never the checker, and run it again. A task that cannot reach exit 0 is reported as not done, with the `FAIL` lines.
+5. Report to the user, short: the result, the items that need approval (batched, each with a recommendation), the path to `summary.md`. Do not replay the steps. While `unverified` items are open, report "done (N unverified in the real environment)", not "done", and list each item with how to check it.
+6. **Ask before building a dashboard.** People want different things, so do not build one unasked. End the report with "Build a dashboard? one HTML file / live local server / no". Then run `python3 <this skill>/dashboard/build.py --root <project>` (writes `.agent/dashboard.html`) or `--serve <port>`. If the user already answered once, follow that answer.
 
 ---
 
@@ -221,12 +232,15 @@ The rules above are prose. `scripts/check.sh` (installed as `.agent/bin/check.sh
 | t3-gate | a T3 node is `frozen` with no `approved` approval listing it in `Nodes:` |
 | pending-gate | a node is `frozen` while a `pending` or `blocked` approval still lists it |
 | loop-budget | a non-blocked node has more than 3 attempts (`HLG_MAX_ATTEMPTS`), or the same `SAW:` 3+ times |
+| unverified | a contract `- [R<n>]` item is not named in summary.md, or is `accepted` under an approval that is not `approved` |
 
 It reads the record, not the world. **Not enforced by the script, still on the orchestrator:**
 - the check was red at least once before the fix
 - the evidence file shows what the summary says it shows (the script only tests that the path exists)
 - the reviewer had a separate context and never saw the implementer's reasoning
 - the tier was assigned honestly (a T2 decision logged as T1 passes)
+- the final check ran in a fresh context after every node was frozen
+- a mock-only pass or a quoted record was not counted as real-environment evidence
 - no T3 action was run outside the graph
 - single writer; a LESSONS entry for each failure; the early-start test on edges
 
@@ -234,11 +248,13 @@ It reads the record, not the world. **Not enforced by the script, still on the o
 
 ## Checklist (before closing a task)
 - [ ] done_when was written before any work, and each check was red at least once *(judgment)*
-- [ ] every done_when item has an evidence file *(check.sh: evidence)*
+- [ ] every done_when item has an evidence file, and no mock-only pass or quoted record counts as a real-environment pass *(check.sh: evidence; the rest: judgment)*
+- [ ] (graph task) the final check ran once in a fresh context after every node was frozen *(judgment)*
+- [ ] every `unverified` item is named in summary.md as verified, accepted or open *(check.sh: unverified)*
 - [ ] every T2 decision records reviewer approval *(check.sh: t2-review)*
 - [ ] no T3 action was run without approval; only approved ones ran *(check.sh: t3-gate, pending-gate; actions outside the graph: judgment)*
 - [ ] no loop kept running after the same result twice *(check.sh: loop-budget catches the third)*
 - [ ] only the orchestrator wrote log files *(judgment)*
 - [ ] every failure has a LESSONS entry with layer and fix *(judgment)*
 - [ ] `.agent/bin/check.sh T-###` exited 0 and its output is in `evidence/T-###/check.log`
-- [ ] summary.md exists, and the user report batches the pending approvals with recommendations
+- [ ] summary.md exists, and the user report batches the pending approvals with recommendations and the open `unverified` items with how to check them
