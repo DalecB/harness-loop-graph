@@ -1,7 +1,7 @@
 {
   "name": "harness-loop-graph",
   "description": "Agent workflow where subagents decide and verify on their own, only irreversible actions reach a human, and every decision and attempt is logged with evidence",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "DalecB"
   },

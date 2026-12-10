@@ -10,6 +10,7 @@
 #   t3-gate       a frozen T3 node has an approved approval listing it
 #   pending-gate  no frozen node is still listed by a pending/blocked approval
 #   loop-budget   a non-blocked node has <= HLG_MAX_ATTEMPTS attempts and no SAW repeated 3+ times
+#   unverified    every contract '- [R<n>]' item is named in summary.md; 'accepted A-####' cites an approved approval
 #
 # Portable: bash 3.2+, POSIX awk/grep/sed. No dependencies.
 set -u
@@ -73,6 +74,17 @@ approval_nodes() {
   ' "$AGENT/APPROVALS.md"
 }
 
+# APPROVALS.md -> status of one approval id ("approved", "pending", ...; empty if absent)
+approval_status() {
+  [ -f "$AGENT/APPROVALS.md" ] || return 0
+  awk -v id="$1" '
+    /^## A-/ {
+      n = split($0, f, " · "); a = f[1]; sub(/^## /, "", a); gsub(/[ \t]/, "", a)
+      if (a == id && n >= 3) { st = f[3]; sub(/.*status:[ \t]*/, "", st); sub(/[ \t].*/, "", st); print st; exit }
+    }
+  ' "$AGENT/APPROVALS.md"
+}
+
 # DECISIONS.md -> IDs of T2 decisions for the task that lack reviewer approval
 t2_without_review() {
   [ -f "$AGENT/DECISIONS.md" ] || return 0
@@ -127,6 +139,24 @@ for t in $TASKS; do
       elif [ ! -e "$AGENT/$path" ]; then fail evidence "$t" "$id evidence $path does not exist"
       fi
     done
+  fi
+
+  # unverified: real-environment checks the contract could not run here
+  if [ -f "$dir/contract.md" ]; then
+    if [ -f "$dir/summary.md" ]; then
+      rids="$(sed -n 's/^- \[\(R[0-9][0-9]*\)\].*/\1/p' "$dir/contract.md")"
+      for id in $rids; do
+        grep -Eq "(^|[^A-Za-z0-9])$id([^0-9]|$)" "$dir/summary.md" ||
+          fail unverified "$t" "$id is missing from summary.md (report it as verified, accepted or still open)"
+      done
+    fi
+    while read -r id ap; do
+      [ -n "$id" ] || continue
+      st="$(approval_status "$ap")"
+      [ "$st" = "approved" ] || fail unverified "$t" "$id is accepted under $ap, which is '${st:-missing}', not approved"
+    done <<EOF
+$(sed -n 's/^- \[\(R[0-9][0-9]*\)\].*status:[[:space:]]*accepted[[:space:]]*\(A-[0-9][0-9]*\).*/\1 \2/p' "$dir/contract.md")
+EOF
   fi
 
   for d in $(t2_without_review "$t"); do

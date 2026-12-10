@@ -101,8 +101,18 @@ FAILED: <which check>
 EXPECTED: <one line>
 SAW: <one line, normalized: no timestamps, pids or temp paths>
 WHERE: <file:line or test name>
+NITS: <format nits (file names, missing template fields), or "none">
+REAL-ENV GAPS: <what passed only against a mock or local stand-in, or "none">
 Report what you saw, not what should have happened.
+A nit is not a fail. A missing evidence file or missing raw output is a fail.
 ```
+
+**Final check.** After every node of a graph task is frozen, start one more
+verifier in a fresh context with the whole `done_when` and the evidence path
+`.agent/evidence/<T-###>/final.log`. Same prompt, all DW ids.
+
+The orchestrator puts only the count of `NITS` in `summary.md`, and moves every
+`REAL-ENV GAPS` item into the contract's `unverified` list.
 
 The orchestrator copies `EXPECTED:` and `SAW:` verbatim into `runs.md`.
 `check.sh` compares `SAW:` lines as strings, so the verifier must normalize them.
@@ -134,6 +144,8 @@ Check:
 3. For the T2 decision: which option would you choose, and why? Compare on
    correctness, consistency with existing code, simplicity, reversibility, cost.
 4. Is anything in the diff really T3 (cannot be undone)?
+5. Does any pass rest only on a mock, a local stand-in, or another session's
+   record quoted without raw output? Name it as a real-environment gap.
 
 Return exactly:
 VERDICT: approve | changes
@@ -141,6 +153,7 @@ T2 DECISION: agree with <option> | prefer <option> because <reason> | n/a
 CHANGES (if any):
 - <file:line> — <what is wrong> — <why>
 TIER FLAG: <"none" or the action that should be T3>
+REAL-ENV GAPS: <"none" or what only the real environment can show>
 ```
 
 Record `Decided by: agent(implementer) + reviewer approve` in DECISIONS.md

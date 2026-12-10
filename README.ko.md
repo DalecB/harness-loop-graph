@@ -116,6 +116,7 @@
 | `t3-gate` | T3 노드가 `frozen`인데 그 노드를 포함한 `approved` 승인이 없습니다 |
 | `pending-gate` | 노드가 `frozen`인데 `pending` 또는 `blocked` 승인이 아직 그 노드를 가리킵니다 |
 | `loop-budget` | `blocked`가 아닌 노드의 시도가 3회를 넘거나, 같은 `SAW:`가 3번 이상 나왔습니다 |
+| `unverified` | 계약의 `- [R<n>]` 항목(실환경에서만 확인할 수 있는 것)이 `summary.md`에 없거나, `approved`가 아닌 승인으로 `accepted` 처리됐습니다 |
 
 다음은 승인이 아직 pending인 T3 노드를 완료로 표시했을 때의 출력입니다.
 
@@ -146,6 +147,8 @@ Claude Code 안에서 마켓플레이스를 추가합니다.
 /plugin install harness-loop-graph@harness-loop-graph
 ```
 
+**업데이트.** 플러그인 업데이트는 `.claude-plugin/plugin.json`의 `version`을 따릅니다. `/plugin marketplace update harness-loop-graph`를 실행하거나, `/plugin` → Marketplaces에서 이 마켓플레이스의 자동 업데이트를 켭니다.
+
 **방법 B: 스킬 복사**
 
 `skills/harness-loop-graph`를 `~/.claude/skills/`(모든 프로젝트) 또는 `.claude/skills/`(프로젝트 하나)에 복사합니다.
@@ -153,6 +156,17 @@ Claude Code 안에서 마켓플레이스를 추가합니다.
 git clone https://github.com/DalecB/harness-loop-graph
 cp -r harness-loop-graph/skills/harness-loop-graph ~/.claude/skills/
 ```
+
+## 현황판 (선택)
+
+`skills/harness-loop-graph/dashboard/build.py`는 여러 저장소의 `.agent/` 기록을 읽어 HTML 한 장을 만듭니다. 나를 기다리는 승인, 남은 실환경 확인, 결정, 시도와 증거를 기능별로 묶어 보여 줍니다. 파이썬 표준 라이브러리만 씁니다.
+
+```bash
+python3 skills/harness-loop-graph/dashboard/build.py --root <프로젝트>            # <프로젝트>/.agent/dashboard.html
+python3 skills/harness-loop-graph/dashboard/build.py --root <저장소들이 있는 폴더> --serve 8765   # 열 때마다 다시 읽는 실시간 판
+```
+
+허용 목록에 있는 기록 파일만 읽고, 비밀처럼 보이는 문자열은 가리며, 트레이스에서는 시각·세션·도구 이름만 씁니다. 스킬은 만들기 전에 먼저 묻습니다. 테스트: `cd skills/harness-loop-graph/dashboard && python3 -m unittest discover tests` (예시 데이터는 가상 프로젝트입니다).
 
 ## 사용법
 
@@ -216,4 +230,4 @@ fix issue #142 with harness-loop-graph
 
 MIT 라이선스입니다. [LICENSE](./LICENSE)를 참고하세요.
 
-저자가 처음 쓴 한국어 원본 스킬은 [`docs/ko/`](./docs/ko/SKILL.original.md)에 있습니다.
+영어판과 같은 규칙을 담은 한국어판 스킬은 [`docs/ko/`](./docs/ko/SKILL.md)에 있습니다.
