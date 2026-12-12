@@ -12,6 +12,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+      - name: Check Codex plugin package
+        run: python3 tests/test_plugin.py
       - name: Run tests
         run: bash tests/run.sh
       - name: Check this repo's own record
@@ -29,4 +31,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: ShellCheck
-        run: shellcheck skills/harness-loop-graph/scripts/*.sh tests/run.sh
+        run: shellcheck skills/harness-loop-graph/scripts/*.sh scripts/package-codex.sh tests/run.sh

@@ -17,7 +17,7 @@ Two operating goals.
 
 Two modes. **A. Bootstrap** installs the harness in a project. **B. Run a task** handles one task on an installed harness. No `.agent/` directory: start at A. Otherwise go straight to B.
 
-Paths such as `templates/…`, `scripts/…` and `references/…` are relative to the directory that contains this file.
+Run project commands and write records in the target repository. Treat the installed skill directory as read-only. Paths such as `templates/…`, `scripts/…` and `references/…` are relative to the directory that contains this file.
 
 ---
 
@@ -81,15 +81,18 @@ AGENTS.md                  # root map, ≤ 80 lines. A map, not a manual
   evidence/<T-###>/        # test logs, screenshots, API responses, diffs
   traces/YYYY-MM-DD.jsonl  # tool-call trace written by the hook
   bin/check.sh             # ← scripts/check.sh   (chmod +x)
-  bin/trace.sh             # ← scripts/trace.sh   (chmod +x)
+  bin/trace.sh             # Claude Code only ← scripts/trace.sh (chmod +x)
 ```
 Add only `.agent/traces/` and `.agent/dashboard.html` to `.gitignore`: traces can contain secrets, and the dashboard is a generated copy of the record with local paths. Commit everything else so the record lives in git history. Large binary evidence (video) is ignored too; put its path and hash in `summary.md`.
 
 ### A4. AGENTS.md (the map)
-Start from `templates/AGENTS.md`: sections Map, Commands, Never, Gate policy, Rules (write it twice). If `AGENTS.md` or `CLAUDE.md` already exists, **do not overwrite it.** Merge the sections in, and add one line to `CLAUDE.md`: "Read AGENTS.md first."
+Start from `templates/AGENTS.md`: sections Map, Commands, Never, Gate policy, Rules (write it twice). Merge missing sections into an existing `AGENTS.md` without overwriting project instructions. Only on Claude Code, add this line once to `CLAUDE.md`: "Read AGENTS.md first."
 
-### A5. Walls and traces (Claude Code-specific)
-Merge `templates/settings.json` into `.claude/settings.json`. Keep every existing value.
+### A5. Walls and traces
+
+**Codex:** Keep the active sandbox, approval policy and project instructions. Leave `.claude/`, `CLAUDE.md` and Codex configuration untouched. Put project restrictions in the Never section of `AGENTS.md`. These are instructions, so omit any claim that permission rules enforce them. This plugin installs no hook. Record tools and commands without secrets on the `tools:` line of every attempt in `runs.md`, including on subsequent tasks. Report this logging mode at installation.
+
+**Claude Code:** Merge `templates/settings.json` into `.claude/settings.json`. Keep every existing value.
 - `permissions.deny` and `permissions.ask` are the walls. `hooks.PostToolUse` runs `.agent/bin/trace.sh`, which appends one JSON line per tool call (uses `jq`, falls back to raw).
 - The lists in the template are examples. Rewrite them for the danger zones found in A1, using the project's real commands.
 - **Verify the rule syntax against the current Claude Code permissions docs before relying on it.** Prefer prefix rules such as `Bash(git push:*)`. Avoid a wildcard in the middle of a pattern unless you have verified how it matches. Rules that try to constrain arguments are easy to slip past; they are a wall against accidents, not a security boundary.
@@ -98,6 +101,8 @@ Merge `templates/settings.json` into `.claude/settings.json`. Keep every existin
 **Other agents:** no hooks or permission rules? The orchestrator writes the tools and commands used into each `runs.md` block (`tools:` line), and the Never list in `AGENTS.md` is the only wall. Say so in the install report.
 
 ### A6. Role subagents (optional)
+On Codex, use the role prompts from `references/roles.md` when delegation is permitted. If unavailable, scout and run independent nodes sequentially. Never self-approve T2 work. Leave affected nodes pending until a separate reviewer has assessed the contract, diff and evidence.
+
 If the runtime supports role files (Claude Code: `.claude/agents/`), create implementer, verifier, reviewer and diagnostician from `references/roles.md`. If not, paste the role prompt into a general-purpose subagent.
 
 ### A7. Record and report

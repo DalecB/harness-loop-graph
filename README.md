@@ -1,6 +1,6 @@
 # Harness · Loop · Graph
 
-A Claude Code skill for multi-step agent work.
+A Codex and Claude Code plugin for multi-step agent work.
 Subagents decide and verify on their own.
 Only what cannot be undone reaches a human.
 Every decision leaves a file behind.
@@ -148,11 +148,32 @@ check.sh: 2 violation(s)
 **Requirements**
 
 - bash 3.2+ with awk, grep and sed.
-- Claude Code, for the permission rules and the trace hook. Other agents get a logging fallback.
-- `jq` is optional.
-- The harness adds a tracked `.agent/` directory to your repo. Only `.agent/traces/` is git-ignored.
+- Codex or Claude Code. The Claude Code trace hook can use `jq`.
+- The harness adds a tracked `.agent/` directory to your repo. Traces and the generated dashboard are git-ignored.
 
-**Option A: Claude Code plugin (recommended)**
+### Codex plugin
+
+With a CLI that supports `codex plugin add`, run these commands once from this checkout. Choose a new directory and keep it as your local marketplace. The packaging script copies the shared skill, manifests and license, leaving out the checkout’s Git history and work records.
+
+```bash
+bash scripts/package-codex.sh "$HOME/harness-loop-graph-marketplace"
+codex plugin marketplace add "$HOME/harness-loop-graph-marketplace"
+codex plugin add harness-loop-graph@harness-loop-graph
+codex plugin list --marketplace harness-loop-graph
+```
+
+Open a new Codex session in the **target project**. Select the skill from the `$` menu or send these prompts separately.
+
+```text
+$harness-loop-graph:harness-loop-graph Set up this repository. Use subagents for scouting and independent review.
+$harness-loop-graph:harness-loop-graph Fix issue #142 and verify the result.
+```
+
+Installation alone leaves projects untouched. Bootstrap merges project instructions into `AGENTS.md` and creates `.agent/`. Codex keeps its sandbox and approval settings. The skill logs commands in each attempt’s `runs.md` entry. T2 work still requires independent review.
+
+If the default branch contains this version, you can also register the [repository marketplace](https://developers.openai.com/plugins/build/plugins) with `codex plugin marketplace add DalecB/harness-loop-graph` and run the same plugin add command.
+
+### Claude Code plugin
 
 From within Claude Code, add the marketplace:
 ```
@@ -166,7 +187,7 @@ Then install the plugin:
 
 **Updates.** Plugin updates follow the `version` in `.claude-plugin/plugin.json`. Run `/plugin marketplace update harness-loop-graph`, or turn on auto-update for this marketplace in `/plugin` → Marketplaces.
 
-**Option B: copy the skill**
+### Manual Claude Code installation
 
 Copy `skills/harness-loop-graph` into `~/.claude/skills/` for all projects, or into `.claude/skills/` for one project:
 ```bash
@@ -191,13 +212,12 @@ Bootstrap once per repository:
 ```
 set up harness-loop-graph in this repo
 ```
-The bootstrap does five things:
 
 - It scouts the project.
 - It records a baseline of test, lint and build.
 - It writes `AGENTS.md` and `.agent/`, with the checker at `.agent/bin/check.sh`.
-- It merges permissions and the trace hook into `.claude/settings.json`.
-- It merges into an existing `AGENTS.md` or `CLAUDE.md` and never overwrites them.
+- On Claude Code it merges permissions and the trace hook into `.claude/settings.json`.
+- It preserves existing `AGENTS.md` instructions. Only Claude Code updates `CLAUDE.md`.
 
 Then run tasks:
 ```
@@ -230,7 +250,7 @@ A loop alone is not enough to walk away from. This repository adds three things:
 ## Customization
 
 - **Gate policy.** The tier table is copied into the `Gate policy` section of your `AGENTS.md`. Your edits there take priority.
-- **Walls.** The deny and ask lists in `.claude/settings.json` start from `skills/harness-loop-graph/templates/`. Adjust them to the risky areas found during bootstrap.
+- **Claude Code walls.** The deny and ask lists in `.claude/settings.json` start from `skills/harness-loop-graph/templates/`. Adjust them to the risky areas found during bootstrap.
 - **Loop budget.** `check.sh` reads `HLG_MAX_ATTEMPTS` (default 3).
 - **Roles.** Role prompts are in `skills/harness-loop-graph/references/roles.md`.
 

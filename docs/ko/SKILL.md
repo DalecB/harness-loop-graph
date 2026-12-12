@@ -83,14 +83,19 @@ AGENTS.md                  # 루트 맵 (≤ 80줄). 매뉴얼이 아니라 지�
 `.gitignore`에는 `.agent/traces/`만 추가한다. 시크릿이 섞일 수 있어서다. 나머지는 전부 커밋해서 기록이 git 히스토리에 남게 한다. 큰 바이너리 증거(동영상 등)도 ignore하되, `summary.md`에 경로와 해시를 남긴다.
 
 ### A4. AGENTS.md (맵)
-`Map`, `Commands`, `Never`, `Gate policy`, `Rules (write it twice)` 다섯 섹션으로 쓴다(형식은 templates.md). 이미 `CLAUDE.md`나 `AGENTS.md`가 있으면 **덮어쓰지 않고** 섹션을 병합하며, `CLAUDE.md`에는 `AGENTS.md를 먼저 읽을 것` 한 줄을 추가한다.
+`Map`, `Commands`, `Never`, `Gate policy`, `Rules (write it twice)` 다섯 섹션으로 쓴다(형식은 templates.md). 기존 `AGENTS.md`에는 빠진 섹션만 병합한다. Claude Code에서만 `CLAUDE.md`에 `AGENTS.md를 먼저 읽을 것` 한 줄을 추가한다.
 
-### A5. 벽 + 트레이스 (Claude Code 기준)
-`.claude/settings.json`에 deny·ask 권한과 PostToolUse 훅을 병합한다(기존 값 유지, 예시는 templates.md). deny·ask 목록은 A1에서 찾은 위험 지역에 맞춘다. 이 스킬의 `bin/trace.sh`를 프로젝트의 `.agent/bin/`에 복사하고 실행 권한을 준다.
+### A5. 벽 + 트레이스
+
+**Codex**에서는 설치된 스킬 디렉터리를 읽기 전용으로 취급하고 대상 저장소에서 작업한다. 샌드박스와 승인 정책을 유지하고 Codex 설정, `.claude/`, `CLAUDE.md`는 수정하지 않는다. 프로젝트 제한은 `AGENTS.md`의 Never에 지침으로 적는다. 훅은 설치하지 않으며 매 시도마다 비밀값을 제외한 도구와 명령을 `runs.md`의 `tools:`에 기록한다. 설치 보고에 이 기록 방식을 명시한다.
+
+**Claude Code**에서는 `.claude/settings.json`에 deny·ask 권한과 PostToolUse 훅을 병합한다(기존 값 유지, 예시는 templates.md). deny·ask 목록은 A1에서 찾은 위험 지역에 맞춘다. 이 스킬의 `bin/trace.sh`를 프로젝트의 `.agent/bin/`에 복사하고 실행 권한을 준다.
 
 Claude Code가 아닌 환경이라면, 오케스트레이터가 노드마다 `runs.md`에 사용한 도구와 명령을 직접 적는 것으로 대신한다.
 
 ### A6. 역할 서브에이전트 정의 (선택)
+Codex에서 위임이 허용되면 `references/roles.md`의 역할 프롬프트를 사용한다. 위임할 수 없으면 직접 정찰하고 노드를 순차 실행한다. T2 작업은 별도 검토자가 계약, 변경 사항, 증거를 검토하고 승인할 때까지 보류한다.
+
 `.claude/agents/`를 지원하는 환경이면 §B3의 역할(scout, implementer, verifier, reviewer, diagnostician)을 파일로 만든다. 지원하지 않으면 general-purpose 에이전트에 §B3의 역할 프롬프트를 붙여서 쓴다.
 
 ### A7. 설치 기록 + 보고
