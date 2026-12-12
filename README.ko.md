@@ -1,6 +1,6 @@
 # Harness · Loop · Graph
 
-여러 단계짜리 작업을 에이전트에게 맡길 때 쓰는 Claude Code 스킬입니다. 서브에이전트가 스스로 판단하고 검증합니다. 되돌릴 수 없는 일만 사람에게 올라옵니다. 모든 결정은 파일로 남습니다.
+여러 단계짜리 작업을 에이전트에게 맡길 때 쓰는 Codex 및 Claude Code 플러그인입니다. 서브에이전트가 스스로 판단하고 검증합니다. 되돌릴 수 없는 일만 사람에게 올라옵니다. 모든 결정은 파일로 남습니다.
 
 [English](./README.md) | 한국어
 
@@ -133,9 +133,31 @@ check.sh: 2 violation(s)
 
 ## 설치
 
-**요구 사항:** awk, grep, sed가 있는 bash 3.2 이상이 필요합니다. permission 규칙과 트레이스 훅은 Claude Code 기준입니다. 다른 에이전트에는 로그를 직접 남기는 대체 방법이 있습니다. `jq`는 없어도 됩니다. 하네스는 저장소에 `.agent/` 디렉터리를 만듭니다. 이 디렉터리는 git으로 추적합니다. `.agent/traces/`만 ignore합니다.
+**요구 사항:** awk, grep, sed가 있는 bash 3.2 이상이 필요합니다. permission 규칙과 트레이스 훅은 Claude Code 기준입니다. 다른 에이전트에는 로그를 직접 남기는 대체 방법이 있습니다. `jq`는 없어도 됩니다. 하네스는 저장소에 `.agent/` 디렉터리를 만듭니다. 이 디렉터리는 git으로 추적합니다. 트레이스와 생성된 현황판은 Git 추적에서 제외합니다.
 
-**방법 A: Claude Code 플러그인 (권장)**
+### Codex 플러그인
+
+`codex plugin add`를 지원하는 CLI에서 이 저장소 루트로 이동한 뒤 한 번 실행합니다. 패키징 스크립트는 공용 스킬, 매니페스트, 라이선스만 복사합니다. Git 이력과 이 저장소의 작업 기록은 제외합니다. 아직 없는 경로를 지정하고, 생성된 폴더는 로컬 마켓플레이스로 유지하세요.
+
+```bash
+bash scripts/package-codex.sh "$HOME/harness-loop-graph-marketplace"
+codex plugin marketplace add "$HOME/harness-loop-graph-marketplace"
+codex plugin add harness-loop-graph@harness-loop-graph
+codex plugin list --marketplace harness-loop-graph
+```
+
+**작업할 프로젝트**에서 새 Codex 세션을 열고 `$` 메뉴에서 스킬을 선택하거나 아래 요청을 한 줄씩 보냅니다.
+
+```text
+$harness-loop-graph:harness-loop-graph 이 저장소에 하네스를 설정해줘. 프로젝트 조사와 독립 검토에 서브에이전트를 사용해줘.
+$harness-loop-graph:harness-loop-graph 이슈 #142를 수정하고 결과를 검증해줘.
+```
+
+플러그인을 설치하는 것만으로 프로젝트가 변경되지는 않습니다. 처음 설정할 때 기존 `AGENTS.md`에 필요한 지침을 병합하고 `.agent/`를 만듭니다. Codex의 샌드박스와 승인 설정은 유지합니다. 각 시도에 사용한 명령은 `runs.md`에 기록하며 T2 작업은 독립 검토가 필요합니다.
+
+기본 브랜치에 이 버전이 포함되어 있으면 `codex plugin marketplace add DalecB/harness-loop-graph`로 [저장소 마켓플레이스](https://developers.openai.com/plugins/build/plugins)를 등록하고 위의 `codex plugin add` 명령을 실행해도 됩니다.
+
+### Claude Code 플러그인
 
 Claude Code 안에서 마켓플레이스를 추가합니다.
 ```
@@ -149,7 +171,7 @@ Claude Code 안에서 마켓플레이스를 추가합니다.
 
 **업데이트.** 플러그인 업데이트는 `.claude-plugin/plugin.json`의 `version`을 따릅니다. `/plugin marketplace update harness-loop-graph`를 실행하거나, `/plugin` → Marketplaces에서 이 마켓플레이스의 자동 업데이트를 켭니다.
 
-**방법 B: 스킬 복사**
+### Claude Code 스킬 직접 복사
 
 `skills/harness-loop-graph`를 `~/.claude/skills/`(모든 프로젝트) 또는 `.claude/skills/`(프로젝트 하나)에 복사합니다.
 ```bash
@@ -174,7 +196,7 @@ python3 skills/harness-loop-graph/dashboard/build.py --root <저장소들이 있
 ```
 set up harness-loop-graph in this repo
 ```
-에이전트가 프로젝트를 정찰합니다. test, lint, build의 베이스라인을 기록합니다. `AGENTS.md`와 `.agent/`(체커는 `.agent/bin/check.sh`)를 만듭니다. permission과 트레이스 훅은 `.claude/settings.json`에 병합합니다. 이미 있는 `AGENTS.md`나 `CLAUDE.md`는 덮어쓰지 않고 병합합니다.
+에이전트가 프로젝트를 정찰합니다. test, lint, build의 베이스라인을 기록합니다. `AGENTS.md`와 `.agent/`(체커는 `.agent/bin/check.sh`)를 만듭니다. Claude Code에서만 permission과 트레이스 훅을 `.claude/settings.json`에 병합합니다. 기존 `AGENTS.md` 지침을 보존합니다. `CLAUDE.md`는 Claude Code에서만 수정합니다.
 
 그다음 태스크를 실행합니다.
 ```
@@ -205,7 +227,7 @@ fix issue #142 with harness-loop-graph
 ## 커스터마이징
 
 - **Gate policy.** 등급 표는 프로젝트 `AGENTS.md`의 `Gate policy` 섹션에 복사됩니다. 그 섹션을 고치면 고친 내용이 우선합니다.
-- **벽.** `.claude/settings.json`의 deny, ask 목록은 `skills/harness-loop-graph/templates/`의 기본값에서 출발합니다. 부트스트랩에서 찾은 위험 지역에 맞게 조정합니다.
+- **Claude Code 권한 설정.** `.claude/settings.json`의 deny, ask 목록은 `skills/harness-loop-graph/templates/`의 기본값에서 출발합니다. 부트스트랩에서 찾은 위험 지역에 맞게 조정합니다.
 - **루프 예산.** `check.sh`는 환경 변수 `HLG_MAX_ATTEMPTS`를 읽습니다. 기본값은 3입니다.
 - **역할.** 역할별 프롬프트는 `skills/harness-loop-graph/references/roles.md`에 있습니다.
 

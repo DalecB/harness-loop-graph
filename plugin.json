@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "harness-loop-graph",
+  "version": "0.2.0",
+  "description": "Plan multi-step work, record decisions and verify each task against evidence in the project repository.",
+  "author": { "name": "DalecB" },
+  "repository": "https://github.com/DalecB/harness-loop-graph",
+  "license": "MIT",
+  "keywords": ["agents", "harness", "workflow", "subagents", "verification"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Harness · Loop · Graph",
+        "shortDescription": "Set up a project harness and verify tasks with evidence.",
+        "defaultPrompt": [
+          "Set up harness-loop-graph in this repository.",
+          "Use harness-loop-graph to resume the current task from .agent/PROGRESS.md."
+        ]
+      }
+    }
+  }
+}

@@ -17,8 +17,8 @@ chat, it does not exist. Formats: see the skill's `references/formats.md`.
 | tasks/T-###/summary.md | final report with evidence per done_when item | at wrap-up |
 | evidence/T-###/ | test logs, screenshots, API responses, diffs | by verifier runs |
 | evidence/baseline/ | raw logs behind BASELINE.md | once, at install |
-| traces/YYYY-MM-DD.jsonl | tool-call trace written by the hook | automatic, git-ignored |
-| bin/check.sh, bin/trace.sh | the checker and the trace hook | copied at install |
+| traces/YYYY-MM-DD.jsonl | tool-call trace written by the hook | Claude Code only, git-ignored |
+| bin/check.sh, bin/trace.sh | the checker and the trace hook | trace.sh only on Claude Code |
 
 ## Rules
 - **Single writer.** Only the orchestrator (the main session) writes the log

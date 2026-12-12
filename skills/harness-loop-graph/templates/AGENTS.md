@@ -38,6 +38,6 @@ with only one of the two is not finished.
 |---|---|---|
 | A task is done only when every done_when item has evidence | "should pass" is not evidence | `.agent/bin/check.sh` (evidence) |
 | T2 decisions need an independent reviewer | the author cannot review their own reasoning | `.agent/bin/check.sh` (t2-review) |
-| T3 actions wait for a human | they cannot be undone | `.agent/bin/check.sh` (t3-gate, pending-gate) + permission rules |
+| T3 actions wait for a human | they cannot be undone | `.agent/bin/check.sh` (t3-gate, pending-gate) + permission rules where configured |
 | Stop a loop that has stopped learning | the same result twice teaches nothing | `.agent/bin/check.sh` (loop-budget) |
 | <project rule, e.g. UI must not import the DB layer> | <reason> | <e.g. eslint no-restricted-imports> |

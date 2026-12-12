@@ -1,0 +1,12 @@
+{
+  "name": "harness-loop-graph",
+  "interface": { "displayName": "Harness · Loop · Graph" },
+  "plugins": [
+    {
+      "name": "harness-loop-graph",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}
