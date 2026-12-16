@@ -105,6 +105,8 @@ On Codex, use the role prompts from `references/roles.md` when delegation is per
 
 If the runtime supports role files (Claude Code: `.claude/agents/`), create implementer, verifier, reviewer and diagnostician from `references/roles.md`. If not, paste the role prompt into a general-purpose subagent.
 
+If role files accept a model setting (Claude Code: `model:` in the frontmatter), set the tier from B3 "Provider and model selection": implementer, reviewer and diagnostician on the top model, scout on a mid model, verifier on the cheapest.
+
 ### A7. Record and report
 - Record the install in `DECISIONS.md` under `T-000` (template entry `D-0001`): gate policy, deny list, how the commands were inferred. It changes config, so it is T2: have a reviewer look at the gate policy and deny list before recording.
 - Report briefly: what was installed, how many baseline failures, what the default gate policy is. Do not wait for confirmation of the gate policy. Proceed on the default and tell the user it can be edited in `AGENTS.md` at any time.
@@ -168,6 +170,27 @@ The **orchestrator** (main session) owns the contract, the graph, the state and 
 - Every subagent prompt includes: node id, fence (paths it may edit), the Never list, the return format, and "return every decision with its options and reason".
 
 **Worker sessions across repos (optional).** When one feature spans several repos and each repo has its own long-lived worker session, keep one session per feature per repo and reuse it. Register them in each repo's `.agent/SESSIONS.md` (format in `references/formats.md`) and look there before starting a new one.
+
+**Provider and model selection.** Start from the workspace default: the provider and model already configured for this workspace (session, orchestrator, role files). Bring in a different provider only when **both** hold:
+1. **More than one provider is available.** Its CLI is installed and logged in (for example `command -v codex` succeeds).
+2. **The orchestrator can coordinate it.** It can start a worker on that provider and collect the result in the role's return format (for example an orchestrator whose worker-start accepts an agent choice).
+
+If either fails, use the default provider everywhere and write `fallback: default provider` in `runs.md` or the decision entry.
+
+Where a second provider earns its cost (work where one model's blind spots repeat):
+
+| Work | Why another provider | Default-only fallback |
+|---|---|---|
+| reviewer (independent review, T2 second opinion) | its reasoning does not overlap with the implementer's | fresh-context default provider, top model |
+| diagnostician (same `SAW:` twice) | the same failure is not re-read by the same eyes | default provider, top model |
+| several independent evaluations of one plan or design | mix in some so the verdicts do not lean one way | default only |
+| a job the default model handles poorly (a language, a tool) | a better model exists for it | default, and record the limit |
+
+Every other role stays on the default provider and only picks a tier: implementer on the top model, scout on a mid model, verifier on the cheapest. Leave another provider's model unset unless there is a reason to pin it.
+
+- Other-provider workers used for review, diagnosis or evaluation are **read-only** (they edit nothing), so they may run alongside the feature's implementer session. Reuse the same one for the same feature.
+- Results come back in the same format as any role (`references/roles.md`). Record which provider and model gave each verdict in `runs.md` and in the `Decided by:` line of `DECISIONS.md`.
+- Sessions on another provider may not show up in the runtime's own session list; track them through the orchestrator's status and `SESSIONS.md`.
 
 ### B4. Node loop
 ```

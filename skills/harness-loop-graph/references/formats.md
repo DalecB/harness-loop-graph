@@ -135,6 +135,8 @@ Not read by `check.sh`; the dashboard reads it.
 - `open checks`: how many real-environment checks are left (a number).
 - `status`: one short line that starts with `YYYY-MM-DD HH:MM`, newest state only.
   Put longer history under the table as `### <feature> history`.
+- A read-only worker on another provider (review, diagnosis) gets its own row:
+  put the role and provider in `feature`, e.g. `checkout-v2 · review (codex)`.
 
 ## What `check.sh` enforces
 
