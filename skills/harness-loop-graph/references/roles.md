@@ -9,6 +9,9 @@ Where the agent runtime supports role files (Claude Code: `.claude/agents/<role>
 with `name` and `description` frontmatter), save each prompt body as a role
 file. Otherwise paste the prompt into a general-purpose subagent.
 
+Which provider and model runs each role: SKILL.md B3 "Provider and model
+selection". Record the provider and model with every verdict.
+
 Every prompt carries the same five things: node id, fence, Never list,
 return format, and "return every decision with its options and reason".
 
